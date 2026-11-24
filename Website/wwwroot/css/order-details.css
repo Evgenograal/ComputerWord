@@ -1,0 +1,262 @@
+﻿.order-details-page {
+    background: #f5f5f5;
+    min-height: 100vh;
+}
+
+.order-header {
+    margin-bottom: 30px;
+}
+
+    .order-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin: 10px 0;
+    }
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.status-processing {
+    background: #FFE5B4;
+    color: #F57C00;
+}
+
+.status-ready {
+    background: #C8E6C9;
+    color: #388E3C;
+}
+
+.status-shipped {
+    background: #BBDEFB;
+    color: #1976D2;
+}
+
+.status-completed {
+    background: #DCEDC8;
+    color: #689F38;
+}
+
+.status-cancelled {
+    background: #FFCDD2;
+    color: #D32F2F;
+}
+
+.order-grid {
+    display: grid;
+    grid-template-columns: 1fr 600px;
+    gap: 20px;
+}
+
+/* Информация о заказе */
+.info-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.info-row {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-row strong {
+        display: block;
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+.order-code {
+    font-size: 24px;
+    font-weight: 700;
+    color: #00BFC2;
+    display: block;
+    margin: 5px 0;
+}
+
+.branch-info {
+    margin: 10px 0;
+}
+
+.btn-change-branch {
+    background: #00BFC2;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .btn-change-branch:hover {
+        background: #00999C;
+    }
+
+.storage-time {
+    color: #00BFC2;
+    font-weight: 600;
+}
+
+.btn-cancel-order {
+    background: #FF5252;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .btn-cancel-order:hover {
+        background: #FF1744;
+    }
+
+/* Товары */
+.order-items-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.items-header {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 20px;
+}
+
+    .items-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+
+.order-item {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+.item-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.item-details h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 5px 0;
+    color: #333;
+}
+
+.item-quantity {
+    font-size: 13px;
+    color: #666;
+}
+
+.item-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: #00BFC2;
+    text-align: right;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 2px solid #00BFC2;
+}
+
+    .order-total span {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .order-total strong {
+        font-size: 24px;
+        font-weight: 700;
+        color: #00BFC2;
+    }
+
+/* Адаптив */
+@media (max-width: 992px) {
+    .order-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .items-header,
+    .order-item {
+        grid-template-columns: 1fr;
+    }
+
+    .item-price {
+        text-align: left;
+        margin-top: 10px;
+    }
+}
+
+
+
+/* Срок доставки */
+.delivery-date {
+    color: #00BFC2;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+/* Выпадающий список филиалов */
+select[name="branchId"] {
+    border-color: #00BFC2;
+    background-color: #f8f9fa;
+}
+
+    select[name="branchId"]:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 191, 194, 0.25);
+        border-color: #00999C;
+    }
+
+/* Сообщение о блокировке */
+.bi-lock {
+    color: #6c757d;
+    margin-right: 4px;
+}

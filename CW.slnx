@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Data/Data.csproj" />
+  <Project Path="Models/Models.csproj" />
+  <Project Path="Website/Website.csproj" Id="249345a8-ac48-45a9-b2b4-56f7026078bc" />
+  <Project Path="WpfAppEmployee/WpfAppEmployee.csproj" />
+</Solution>

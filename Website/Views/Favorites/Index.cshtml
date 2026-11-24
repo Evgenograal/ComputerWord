@@ -1,0 +1,83 @@
+﻿@model IEnumerable<Models.Product>
+
+@{
+    ViewData["Title"] = "Избранное";
+    var favoriteIds = ViewBag.FavoriteProductIds as List<int> ?? new List<int>();
+}
+
+<div class="container-fluid px-4 py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="section-title">Избранное</h1>
+            <a href="@Url.Action("Index", "Catalog")" class="text-muted">
+                <i class="bi bi-arrow-left"></i> Вернуться к покупкам
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var product in Model)
+            {
+                bool isFav = favoriteIds.Contains(product.Id);
+                
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="product-card">
+                        <div class="product-image">
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name">
+                            }
+                            else
+                            {
+                                <div class="product-image-placeholder">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            }
+                            <button class="btn-favorite-small" onclick="toggleFavorite(@product.Id, this)">
+                                <i class="bi @(isFav ? "bi-heart-fill" : "bi-heart")"
+                                   style="color: @(isFav ? "red" : "")"></i>
+                            </button>
+                            <span class="stock-badge @(product.TotalStockQuantity > 10 ? "bg-success" : product.TotalStockQuantity > 0 ? "bg-warning" : "bg-danger")">
+                                @product.StockStatusText
+                            </span>
+                        </div>
+                        
+                        <div class="product-info">
+                            <h5>
+                                <a href="@Url.Action("Details", "Product", new { id = product.Id })"
+                                       class="product-title-link">
+                                    @product.Name
+                                </a>
+                            </h5>
+                            <p class="product-price">@product.Price ₽</p>
+                            <div class="product-actions">
+                                <button class="btn-cart-small" onclick="addToCart(@product.Id)"
+                                    @(product.TotalStockQuantity <= 0 ? "disabled" : "")>
+                                    <i class="bi bi-cart-plus"></i> В корзину
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Пустое состояние -->
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="empty-state" style="background: transparent; box-shadow: none;">
+                    <i class="bi bi-heart display-1 text-muted" style="opacity: 0.3;"></i>
+                    <h3 class="mt-3">Список избранного пуст</h3>
+                    <p class="text-muted">Добавьте товары из каталога, чтобы они появились здесь</p>
+                    <a href="@Url.Action("Index", "Catalog")" class="btn btn-load-more mt-3">
+                        Перейти в каталог
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

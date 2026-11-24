@@ -1,0 +1,225 @@
+﻿<Page x:Class="WpfAppEmployee.Pages.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:WpfAppEmployee.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="Главная">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Приветствие -->
+            <Border Grid.Row="0" Background="#667EEA" CornerRadius="8" Padding="30" Margin="0,0,0,25">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock x:Name="TxtGreeting" Text="Добрый день!" 
+                                   FontSize="28" FontWeight="Bold" Foreground="White" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="TxtUserName" Text="Загрузка..." 
+                                   FontSize="18" Foreground="#E0E7FF" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="TxtUserRole" Text="" 
+                                   FontSize="14" Foreground="#C7D2FE"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Интерфейс секции администратора -->
+            <StackPanel Grid.Row="1" x:Name="AdminSection" Visibility="Collapsed">
+                <!-- Карточки статистики -->
+                <Grid Margin="0,0,0,25">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="20" Margin="0,0,10,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="👥 Пользователей" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAdminUsers" Text="0" FontSize="32" FontWeight="Bold" Foreground="#3498DB"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="20" Margin="5,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="📦 Всего заказов" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAdminOrders" Text="0" FontSize="32" FontWeight="Bold" Foreground="#27AE60"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="White" CornerRadius="6" Padding="20" Margin="5,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="💰 Общая выручка" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAdminRevenue" Text="0 ₽" FontSize="32" FontWeight="Bold" Foreground="#F39C12"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="3" Background="White" CornerRadius="6" Padding="20" Margin="10,0,0,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="📦 Товаров" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAdminProducts" Text="0" FontSize="32" FontWeight="Bold" Foreground="#9B59B6"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Последние логи аудита -->
+                <Border Background="White" CornerRadius="6" Padding="20" Margin="0,0,0,25" BorderBrush="#E5E8E8" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="📜 Последние действия в системе" FontSize="18" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,15"/>
+                        <DataGrid x:Name="dgAdminAudit" AutoGenerateColumns="False" CanUserAddRows="False" 
+                                  Background="Transparent" BorderThickness="0" HeadersVisibility="Column"
+                                  ColumnHeaderHeight="35" RowHeight="30" FontSize="12" MaxHeight="250">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Время" Binding="{Binding Timestamp, StringFormat={}{0:dd.MM HH:mm}}" Width="1*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Пользователь" Binding="{Binding User.Username}" Width="1.2*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Действие" Binding="{Binding Action}" Width="1.5*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Быстрые ссылки -->
+                <WrapPanel>
+                    <Button Content="👥 Пользователи" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#3498DB" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnAdminUsers_Click"/>
+                    <Button Content="⚙️ Настройки" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#95A5A6" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnAdminSettings_Click"/>
+                </WrapPanel>
+            </StackPanel>
+
+
+            <!-- Интерфейс секции менеджера -->
+            <StackPanel Grid.Row="1" x:Name="ManagerSection" Visibility="Collapsed">
+                <!-- Карточки заказов и остатка-->
+                <Grid Margin="0,0,0,25">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="20" Margin="0,0,10,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="📦 Заказы сегодня" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtManagerTodayOrders" Text="0" FontSize="32" FontWeight="Bold" Foreground="#3498DB"/>
+                            <TextBlock Text="требуют обработки" FontSize="11" Foreground="#95A5A6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="20" Margin="5,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="⚠️ Просроченные" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtManagerExpired" Text="0" FontSize="32" FontWeight="Bold" Foreground="#E74C3C"/>
+                            <TextBlock Text="срочно!" FontSize="11" Foreground="#95A5A6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="White" CornerRadius="6" Padding="20" Margin="10,0,0,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="📉 Низкий остаток" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtManagerLowStock" Text="0" FontSize="32" FontWeight="Bold" Foreground="#F39C12"/>
+                            <TextBlock Text="товаров" FontSize="11" Foreground="#95A5A6"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Быстрые ссылки -->
+                <WrapPanel Margin="0,0,0,25">
+                    <Button Content="➕ Создать заказ" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#27AE60" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnManagerCreateOrder_Click"/>
+                    <Button Content="📦 База заказов" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#3498DB" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnManagerOrders_Click"/>
+                    <Button Content="👥 Клиенты" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#9B59B6" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnManagerClients_Click"/>
+                </WrapPanel>
+
+                <!-- Последние заказы -->
+                <Border Background="White" CornerRadius="6" Padding="20" BorderBrush="#E5E8E8" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="📋 Последние заказы" FontSize="18" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,15"/>
+                        <DataGrid x:Name="dgManagerOrders" AutoGenerateColumns="False" CanUserAddRows="False" 
+                                  Background="Transparent" BorderThickness="0" HeadersVisibility="Column"
+                                  ColumnHeaderHeight="35" RowHeight="35" FontSize="13">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="1.5*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding User.FullName}" Width="2*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat={}{0:N2} ₽}" Width="1*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="1.2*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+
+            <!-- Интерфейс секции бухгалетра -->
+            <StackPanel Grid.Row="1" x:Name="AccountantSection" Visibility="Collapsed">
+                <!-- Карточки заказов и остатка-->
+                <Grid Margin="0,0,0,25">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="20" Margin="0,0,10,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="💰 Выручка сегодня" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAccountantToday" Text="0 ₽" FontSize="32" FontWeight="Bold" Foreground="#27AE60"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="20" Margin="5,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="📊 Выручка за месяц" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAccountantMonth" Text="0 ₽" FontSize="32" FontWeight="Bold" Foreground="#3498DB"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="White" CornerRadius="6" Padding="20" Margin="10,0,0,0" BorderBrush="#E5E8E8" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="🧾 Средний чек" FontSize="13" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtAccountantAvg" Text="0 ₽" FontSize="32" FontWeight="Bold" Foreground="#F39C12"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <WrapPanel Margin="0,0,0,25">
+                    <Button Content="📊 Отчёт по продажам" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#27AE60" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnAccountantSalesReport_Click"/>
+                    <Button Content="📦 Отчёт по товарам" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#3498DB" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnAccountantProductsReport_Click"/>
+                    <Button Content="👥 Отчёт по клиентам" Height="40" Padding="20,0" Margin="0,0,10,10"
+                            Background="#9B59B6" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnAccountantClientsReport_Click"/>
+                </WrapPanel>
+
+                <Border Background="White" CornerRadius="6" Padding="20" BorderBrush="#E5E8E8" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="🏆 Топ-5 товаров по продажам" FontSize="18" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,15"/>
+                        <DataGrid x:Name="dgAccountantTopProducts" AutoGenerateColumns="False" CanUserAddRows="False" 
+                                  Background="Transparent" BorderThickness="0" HeadersVisibility="Column"
+                                  ColumnHeaderHeight="35" RowHeight="35" FontSize="13">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="0.5*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Товар" Binding="{Binding ProductName}" Width="2*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Продано" Binding="{Binding QuantitySold}" Width="1*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Выручка" Binding="{Binding TotalRevenue, StringFormat={}{0:N2} ₽}" Width="1.2*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+        </Grid>
+    </ScrollViewer>
+</Page>

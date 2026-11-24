@@ -1,0 +1,191 @@
+﻿@model Website.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<link rel="stylesheet" href="~/css/cart.css" />
+
+<div class="container-fluid px-4 py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="section-title">Корзина</h1>
+            <a href="@Url.Action("Index", "Catalog")" class="text-muted">
+                <i class="bi bi-arrow-left"></i> Вернуться к покупкам
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="row">
+            <!-- Список товаров -->
+            <div class="col-lg-8">
+                <div class="cart-items">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-item" data-cart-item-id="@item.CartItemId">
+                            <div class="cart-item-image">
+                                @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                {
+                                    <img src="@item.ProductImageUrl" alt="@item.ProductName">
+                                }
+                                else
+                                {
+                                    <div class="product-image-placeholder">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="cart-item-details">
+                                <h5>@item.ProductName</h5>
+                                <p class="cart-item-price">@item.ProductPrice.ToString("N0") ₽</p>
+                                
+                                @if (item.AvailableStock <= 0)
+                                {
+                                    <span class="text-danger small">⚠️ Нет в наличии</span>
+                                }
+                                else if (item.Quantity > item.AvailableStock)
+                                {
+                                    <span class="text-warning small">⚠️ В корзине больше, чем есть на складе</span>
+                                }
+                            </div>
+
+                            <div class="cart-item-quantity">
+                                <button class="qty-btn" onclick="updateQuantity(@item.CartItemId, @(item.Quantity - 1))">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" class="qty-input" value="@item.Quantity"
+                                       min="1" max="@item.AvailableStock"
+                                       onchange="updateQuantity(@item.CartItemId, this.value)">
+                                <button class="qty-btn" onclick="updateQuantity(@item.CartItemId, @(item.Quantity + 1))">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+
+                            <div class="cart-item-total">
+                                <span class="total-price">@(item.ProductPrice* item.Quantity) ₽</span>
+                                <button class="btn-remove-item" onclick="removeItem(@item.CartItemId)"
+                                        title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Итого -->
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h3>Итого</h3>
+                    
+                    <div class="summary-row">
+                        <span>Товаров:</span>
+                        <span>@Model.TotalItems шт.</span>
+                    </div>
+                    
+                    <div class="summary-row summary-total">
+                        <span>Сумма:</span>
+                        <span>@Model.TotalPrice.ToString("N0") ₽</span>
+                    </div>
+
+                    <button class="btn-checkout" onclick="window.location.href='@Url.Action("Checkout", "Order")'">
+                        Оформить заказ
+                    </button>
+                    
+                    <button class="btn-clear-cart" onclick="clearCart()">
+                        Очистить корзину
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Пустая корзина -->
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="empty-cart">
+                    <i class="bi bi-cart-x display-1 text-muted" style="opacity: 0.3;"></i>
+                    <h3 class="mt-3">Корзина пуста</h3>
+                    <p class="text-muted">Добавьте товары из каталога</p>
+                    <a href="@Url.Action("Index", "Catalog")" class="btn btn-load-more mt-3">
+                        Перейти в каталог
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Обновить количество
+        async function updateQuantity(cartItemId, quantity) {
+            if (quantity < 1) {
+                if (confirm('Удалить товар из корзины?')) {
+                    await removeItem(cartItemId);
+                }
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('cartItemId', cartItemId);
+                formData.append('quantity', quantity);
+
+                const response = await fetch('/Cart/UpdateQuantity', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Ошибка при обновлении');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка соединения');
+            }
+        }
+
+        // Удалить товар
+        async function removeItem(cartItemId) {
+            try {
+                const response = await fetch(`/Cart/Remove?cartItemId=${cartItemId}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Очистить корзину
+        async function clearCart() {
+            try {
+                const response = await fetch('/Cart/Clear', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+}

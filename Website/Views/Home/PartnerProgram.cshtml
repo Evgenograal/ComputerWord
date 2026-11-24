@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "Партнерская программа";
+}
+
+<div class="container py-5">
+    
+    <h1 class="mb-4">Зарабатывайте вместе с нами! 💰</h1>
+    
+    <div class="alert alert-success mb-4">
+        <p class="mb-0">Приглашаем к сотрудничеству блогеров, владельцев сайтов, telegram-каналов, сообществ и паблик предприятий.</p>
+    </div>
+
+    <p class="lead mb-4">Рекомендуйте товары нашего магазина и получайте стабильный доход! 🤝</p>
+
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">💵 Высокие комиссии</h5>
+                    <p class="card-text">До 10% с каждой успешной продажи по вашей ссылке.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">📦 Готовые материалы</h5>
+                    <p class="card-text">Баннеры, обзоры, промокоды и фото товаров для удобной интеграции.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">📊 Прозрачная статистика</h5>
+                    <p class="card-text">Личный кабинет партнёра с детальной аналитикой по кликам, заказам и выплатам.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">💳 Регулярные выплаты</h5>
+                    <p class="card-text">Перевод вознаграждения два раза в месяц на банковскую карту или электронный кошелёк.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">👨‍ Поддержка менеджера</h5>
+                    <p class="card-text">Персональный менеджер поможет с подключением и ответит на все вопросы.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-5">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Как стать партнёром?</h4>
+        </div>
+        <div class="card-body">
+            <ol class="mb-0">
+                <li class="mb-2">Заполните форму регистрации ниже</li>
+                <li class="mb-2">Наш менеджер свяжется с вами в течение 24 часов</li>
+                <li class="mb-2">Получите доступ к личному кабинету партнёра</li>
+                <li class="mb-2">Начните размещать ссылки и зарабатывайте!</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Регистрация в партнёрской программе</h4>
+        </div>
+        <div class="card-body">
+            <form>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="partnerName" class="form-label">Ваше имя / Название компании *</label>
+                        <input type="text" class="form-control" id="partnerName" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="partnerEmail" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="partnerEmail" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="partnerPhone" class="form-label">Телефон *</label>
+                        <input type="tel" class="form-control" id="partnerPhone" placeholder="+7 (___) ___-__-__" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="partnerSite" class="form-label">Сайт / Соцсеть / Telegram-канал</label>
+                        <input type="url" class="form-control" id="partnerSite" placeholder="https://...">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="partnerType" class="form-label">Тип площадки *</label>
+                    <select class="form-select" id="partnerType" required>
+                        <option value="">Выберите тип...</option>
+                        <option value="blog">Блог / YouTube-канал</option>
+                        <option value="telegram">Telegram-канал</option>
+                        <option value="website">Сайт / Интернет-магазин</option>
+                        <option value="social">Социальная сеть (VK, Instagram и др.)</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="partnerAudience" class="form-label">Примерное количество подписчиков / посетителей в месяц</label>
+                    <select class="form-select" id="partnerAudience">
+                        <option value="">Выберите...</option>
+                        <option value="1000">До 1 000</option>
+                        <option value="5000">1 000 - 5 000</option>
+                        <option value="10000">5 000 - 10 000</option>
+                        <option value="50000">10 000 - 50 000</option>
+                        <option value="100000">Более 50 000</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="partnerComment" class="form-label">Комментарий</label>
+                    <textarea class="form-control" id="partnerComment" rows="3" placeholder="Расскажите немного о вашей площадке..."></textarea>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="partnerAgree" required>
+                    <label class="form-check-label" for="partnerAgree">
+                        Я согласен с условиями партнёрской программы *
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">Стать партнёром</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-light border mt-4">
+        <p class="mb-0"><strong>Вопросы?</strong> Напишите нам на <a href="mailto:partners@computerworld.ru">partners@computerworld.ru</a> или позвоните xx-xx-xx</p>
+    </div>
+
+</div>

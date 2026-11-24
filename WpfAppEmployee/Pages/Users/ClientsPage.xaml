@@ -1,0 +1,122 @@
+﻿<Page x:Class="WpfAppEmployee.Pages.Users.ClientsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:WpfAppEmployee.Pages.Users"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ClientsPage">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="База клиентов" 
+                       FontSize="28" FontWeight="Bold" 
+                       Foreground="#2C3E50"
+                       VerticalAlignment="Center"/>
+
+            <!-- Кнопки управления -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="➕ Добавить" Height="40" Padding="25,0"
+                        Background="#00BFC2" Foreground="White"
+                        FontSize="14" FontWeight="SemiBold"
+                        BorderThickness="0" Cursor="Hand"
+                        Click="BtnAdd_Click"/>
+
+                <Button Content="✏️ Редактировать" Height="40" Padding="25,0"
+                        Background="#3498DB" Foreground="White"
+                        FontSize="14" FontWeight="SemiBold"
+                        BorderThickness="0" Cursor="Hand"
+                        Click="BtnEdit_Click"/>
+
+                <Button Content="🗑️ Удалить" Height="40" Padding="25,0"
+                        Background="#E74C3C" Foreground="White"
+                        FontSize="14" FontWeight="SemiBold"
+                        BorderThickness="0" Cursor="Hand"
+                        Click="BtnDelete_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Секция поиска клиента -->
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="🔍 Поиск:" FontSize="16" FontWeight="SemiBold" 
+                           Foreground="#2C3E50" VerticalAlignment="Center" Margin="0,0,15,0"/>
+
+                <TextBox x:Name="TxtSearch" Grid.Column="1" Height="35" 
+                         FontSize="14" Padding="10,0"
+                         Background="#F8F9FA" BorderBrush="#DDD" BorderThickness="1"
+                         TextChanged="TxtSearch_TextChanged"/>
+            </Grid>
+        </Border>
+
+        <!-- Таблица списка отображения клиентов -->
+        <Border Grid.Row="2" Background="White" CornerRadius="8">
+            <DataGrid x:Name="dgClients" 
+                      AutoGenerateColumns="False" 
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      Background="Transparent" 
+                      Foreground="#2C3E50"
+                      BorderThickness="0" 
+                      HeadersVisibility="Column"
+                      ColumnHeaderHeight="45" 
+                      RowHeight="40"
+                      RowBackground="White"
+                      AlternatingRowBackground="#F8F9FA"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#EEE"
+                      FontSize="14">
+
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#2C3E50"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="15,10"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#00BFC2"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Фамилия" Binding="{Binding LastName}" Width="1.2*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Имя" Binding="{Binding FirstName}" Width="1*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="1*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="1.5*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Роль" Binding="{Binding Role.Name}" Width="1*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Заказов" Binding="{Binding Orders.Count}" Width="0.8*" IsReadOnly="True"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</Page>

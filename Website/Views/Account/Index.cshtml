@@ -1,0 +1,300 @@
+﻿@model Models.User
+
+@{
+    ViewData["Title"] = "Личный кабинет";
+    var username = Model.Username;
+    var email = Model.Email;
+}
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+
+@{
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+    var requestToken = tokens.RequestToken;
+}
+
+<input type="hidden" name="__RequestVerificationToken" value="@requestToken" />
+<div class="account-container">
+    <div class="account-header">
+        <h1>Личный кабинет</h1>
+    </div>
+    <div class="account-main">
+        <div class="account-info-card">
+            <div class="account-avatar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                    <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
+                </svg>
+            </div>
+
+            <div class="account-data">
+                <h3>Ваши данные</h3>
+                
+                <div class="data-row">
+                    <label>Никнейм</label>
+                    <input type="text" class="form-control account-input" value="@username" readonly>
+                </div>
+
+                <div class="data-row">
+                    <label>Email</label>
+                    <input type="email" class="form-control account-input" value="@email" readonly>
+                </div>
+
+                <div class="account-buttons">
+                    <a asp-controller="Auth" asp-action="Logout" class="btn btn-account btn-logout">Выйти</a>
+                    <button type="button" class="btn btn-account btn-change" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                        Сменить пароль
+                    </button>
+                    <button type="button" class="btn btn-account btn-delete" data-bs-toggle="modal" data-bs-target="#deleteProfileModal">
+                        Удалить профиль
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="account-quick-access">
+            <a asp-controller="Order" asp-action="History" class="quick-card">
+                <i class="bi bi-bag"></i>
+                <span>Ваши заказы</span>
+            </a>
+            
+            <a asp-controller="Cart" asp-action="Index" class="quick-card">
+                <i class="bi bi-cart"></i>
+                <span>Моя корзина</span>
+            </a>
+            
+            <a asp-controller="Favorites" asp-action="Index" class="quick-card">
+                <i class="bi bi-heart"></i>
+                <span>Избранное</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<!-- Модальное окно смены пароля -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Смена пароля</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="mb-3">
+                        <label class="form-label">Новый пароль</label>
+                        <input type="password" class="form-control" id="newPasswordInput" required>
+                        <div class="password-strength mt-2">
+                            <div class="strength-bar" id="strengthBar"></div>
+                            <small class="text-muted" id="strengthText">Надёжность пароля</small>
+                        </div>
+                        <small class="form-text text-muted">
+                            Минимум 8 символов, обязательное содержание буквы и цифры
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Подтвердите пароль</label>
+                        <input type="password" class="form-control" id="confirmPasswordInput" required>
+                        <div id="passwordMatch" class="small mt-1"></div>
+                    </div>
+                    <div id="passwordError" class="alert alert-danger d-none"></div>
+                    <div id="passwordSuccess" class="alert alert-success d-none"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="changePasswordBtn" onclick="changePassword()" disabled>
+                    Изменить пароль
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Модальное окно удаления профиля -->
+<div class="modal fade" id="deleteProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Удаление профиля</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-danger"><strong>Вы уверены, что хотите удалить профиль?</strong></p>
+                <p>Это действие нельзя отменить. Все ваши данные будут безвозвратно удалены.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+                <button type="button" class="btn btn-danger" onclick="deleteProfile()">Да, удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function checkPasswordStrength(password) {
+            let strength = 0;
+        
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+        
+            return strength;
+        }
+
+        function updateStrengthIndicator(password) {
+            const strength = checkPasswordStrength(password);
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            const btn = document.getElementById('changePasswordBtn');
+        
+            const strengths = ['Очень слабый', 'Слабый', 'Средний', 'Хороший', 'Надёжный'];
+            const colors = ['#dc3545', '#fd7e14', '#ffc107', '#28a745', '#00BFC2'];
+        
+            if (password.length === 0) {
+                bar.style.width = '0%';
+                bar.style.background = '#e9ecef';
+                text.textContent = 'Надёжность пароля';
+                btn.disabled = true;
+                return;
+            }
+        
+            const width = (strength / 5) * 100;
+            bar.style.width = width + '%';
+            bar.style.background = colors[strength - 1] || '#e9ecef';
+            text.textContent = strengths[strength - 1] || 'Слабый';
+        
+            btn.disabled = strength < 3;
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('newPasswordInput').value;
+            const confirm = document.getElementById('confirmPasswordInput').value;
+            const matchDiv = document.getElementById('passwordMatch');
+            const btn = document.getElementById('changePasswordBtn');
+        
+            if (confirm.length === 0) {
+                matchDiv.textContent = '';
+                matchDiv.className = 'small mt-1';
+                return;
+            }
+        
+            if (password === confirm) {
+                matchDiv.textContent = '✓ Пароли совпадают';
+                matchDiv.className = 'small mt-1 text-success';
+            } else {
+                matchDiv.textContent = '✗ Пароли не совпадают';
+                matchDiv.className = 'small mt-1 text-danger';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('newPasswordInput');
+            const confirmInput = document.getElementById('confirmPasswordInput');
+        
+            if (passwordInput) {
+                passwordInput.addEventListener('input', function() {
+                    updateStrengthIndicator(this.value);
+                    checkPasswordMatch();
+                });
+            }
+        
+            if (confirmInput) {
+                confirmInput.addEventListener('input', checkPasswordMatch);
+            }
+        });
+
+        async function changePassword() {
+            const newPassword = document.getElementById('newPasswordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            const errorDiv = document.getElementById('passwordError');
+            const successDiv = document.getElementById('passwordSuccess');
+            const btn = document.getElementById('changePasswordBtn');
+
+            errorDiv.classList.add('d-none');
+            successDiv.classList.add('d-none');
+
+            if (newPassword.length < 8) {
+                errorDiv.textContent = 'Пароль должен содержать минимум 8 символов';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                errorDiv.textContent = 'Пароли не совпадают';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+
+            const strength = checkPasswordStrength(newPassword);
+            if (strength < 3) {
+                errorDiv.textContent = 'Пароль недостаточно надёжный. Используйте буквы разного регистра, цифры и специальные символы.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
+
+            try {
+                const response = await fetch('/Account/ChangePassword', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: `newPassword=${encodeURIComponent(newPassword)}&confirmPassword=${encodeURIComponent(confirmPassword)}`
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    successDiv.textContent = result.message;
+                    successDiv.classList.remove('d-none');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    errorDiv.textContent = result.message;
+                    errorDiv.classList.remove('d-none');
+                    btn.disabled = false;
+                    btn.textContent = 'Изменить пароль';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+                errorDiv.classList.remove('d-none');
+                btn.disabled = false;
+                btn.textContent = 'Изменить пароль';
+            }
+        }
+
+        async function deleteProfile() {
+            if (!confirm('Это действие нельзя отменить. Вы уверены?')) return;
+
+            try {
+                const response = await fetch('/Account/DeleteProfile', {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Профиль удален');
+                    window.location.href = '/';
+                } else {
+                    alert('Ошибка: ' + result.message);
+                }
+            } catch (error) {
+                alert('Ошибка соединения с сервером');
+            }
+        }
+    </script>
+}

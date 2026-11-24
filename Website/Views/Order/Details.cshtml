@@ -1,0 +1,209 @@
+﻿@model Website.ViewModels.OrderDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Заказ {Model.Code}";
+}
+
+<link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
+
+<div class="order-details-page">
+    <div class="container-fluid px-4 py-5">
+        <div class="order-header">
+            <div class="status-badge status-@Model.Status.ToLower()">
+                @Model.StatusText
+            </div>
+            <h1>Статус заказа</h1>
+        </div>
+
+        <div class="order-grid">
+            <!-- Информация -->
+            <div class="order-info-section">
+                <div class="info-card">
+                    <div class="info-row">
+                        <strong>Код заказа:</strong>
+                        <span class="order-code">@Model.Code</span>
+                        <small class="text-muted">Для получения заказа назовите код на кассе</small>
+                    </div>
+
+                    <!-- Адрес доставки с возможностью смены -->
+                    <div class="info-row">
+                        <strong>Адрес доставки:</strong>
+                        
+                        @if (Model.Status == "Processing")
+                        {
+                            <!-- Режим редактирования -->
+                            <form method="post" asp-action="ChangeBranch" asp-controller="Order" class="mt-2">
+                                <input type="hidden" name="orderId" value="@Model.Id" />
+                                
+                                <select name="branchId" class="form-select form-select-sm mb-2" style="max-width: 300px;">
+                                    @foreach (var branch in ViewBag.AllBranches as List<Models.Branch>)
+                                    {
+                                        <option value="@branch.Id" selected="@(branch.Id == Model.BranchId)">
+                                            @branch.Name — @branch.Adress
+                                        </option>
+                                    }
+                                </select>
+                                
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    Сохранить
+                                </button>
+                                <small class="text-muted d-block mt-1">
+                                    Изменение адреса доступно только пока заказ в обработке
+                                </small>
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Режим просмотра -->
+                            <div class="branch-info mt-1">
+                                <span class="d-block">@Model.BranchName</span>
+                                <span class="text-muted">@Model.BranchAddress</span>
+                                @if (Model.Status != "Processing")
+                                {
+                                    <small class="text-muted d-block mt-1" style="color: #6c757d !important;">
+                                        <i class="bi bi-lock"></i> Адрес уже нельзя изменить
+                                    </small>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Срок доставк и-->
+                    @if (Model.Status == "Processing" || Model.Status == "Shipped")
+                    {
+                        <div class="info-row">
+                            <strong>Ориентировочный срок доставки:</strong>
+                            <span class="delivery-date">@Model.DeliveryDate.ToString("dd.MM.yyyy")</span>
+                        </div>
+                    }
+
+                    <div class="info-row">
+                        <strong>Срок хранения до:</strong>
+                        <span class="storage-time">@Model.StorageTime.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+
+                    <!-- Кнопка отмены -->
+                    <div class="order-actions">
+                        @if (Model.Status == "Processing")
+                        {
+                            <button class="btn-cancel-order" onclick="showCancelModal()">
+                                Отменить заказ
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Товары -->
+            <div class="order-items-section">
+                <div class="items-header">
+                    <h3>Товар</h3>
+                    <h3>Цена</h3>
+                </div>
+
+                <div class="items-list">
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="order-item">
+                                <div class="item-info">
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" class="item-image">
+                                    }
+                                    else
+                                    {
+                                        <div class="no-image-small"><i class="bi bi-image"></i></div>
+                                    }
+                                    
+                                    <div class="item-details">
+                                        <h4>@item.ProductName</h4>
+                                        <span class="item-quantity">Кол-во: @item.Quantity</span>
+                                    </div>
+                                </div>
+                                <div class="item-price">
+                                    @item.TotalPrice.ToString("N0") ₽
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-order-items text-center py-4">
+                            <i class="bi bi-box-seam display-6 text-muted"></i>
+                            <p class="mt-2 text-muted">Товары в заказе не найдены</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="order-total">
+                    <span>Итоговая сумма заказа:</span>
+                    <strong>@Model.TotalAmount.ToString("N0") ₽</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="cancelModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <h5>Вы уверены, что хотите отменить заказ?</h5>
+                <p class="text-muted small mt-2">Товары вернутся на склад выбранного филиала</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">Да, отменить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+    
+    <script>
+        let currentOrderId = @Model.Id;
+        let cancelModal;
+
+        // Инициализация окна отмены
+        window.addEventListener('load', function() {
+            if (typeof bootstrap !== 'undefined') {
+                const cancelModalEl = document.getElementById('cancelModal');
+                if (cancelModalEl) cancelModal = new bootstrap.Modal(cancelModalEl);
+            }
+        });
+
+        function showCancelModal() {
+            if (cancelModal) cancelModal.show();
+        }
+
+        async function confirmCancelOrder() {
+            try {
+                const formData = new FormData();
+                formData.append('orderId', currentOrderId);
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                const headers = token ? { 'RequestVerificationToken': token } : {};
+
+                const res = await fetch('/Order/Cancel', {
+                    method: 'POST',
+                    headers: headers,
+                    body: formData
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Ошибка при отмене заказа');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка соединения с сервером');
+            }
+        }
+    </script>
+}

@@ -1,0 +1,221 @@
+﻿@model IEnumerable<Models.Product>
+
+@{
+    ViewData["Title"] = "Каталог товаров";
+    var filters = ViewBag.CurrentFilters as dynamic;
+    int currentCount = ViewBag.CurrentCount;
+}
+
+<div class="catalog-container">
+    <div class="container-fluid px-4">
+        <div class="row">
+            <div class="col-md-3 col-lg-2">
+                <div class="catalog-sidebar">
+                    <form method="get" asp-action="Index">
+                        <!-- Категории -->
+                        <div class="filter-group">
+                            <h5>Категория</h5>
+                            <div class="form-check">
+                                <input class="form-check-input cat-radio" type="radio" name="categoryId" id="cat_all" value="" @(filters.categoryId == null ? "checked" : "") data-parent-id="0">
+                                <label class="form-check-label" for="cat_all">Все</label>
+                            </div>
+                            @foreach (var cat in (ViewBag.Categories as List<Models.Category>).Where(c => c.ParentId == null))
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input cat-radio" type="radio" name="categoryId" id="cat_@cat.Id" value="@cat.Id" @(filters.categoryId == cat.Id ? "checked" : "") data-parent-id="@cat.Id">
+                                    <label class="form-check-label" for="cat_@cat.Id">@cat.Name</label>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Подкатегории -->
+                        <div class="filter-group" id="subcategory-group" style="display: none;">
+                            <h5>Подкатегория</h5>
+                            @foreach (var cat in (ViewBag.Categories as List<Models.Category>).Where(c => c.ParentId == null))
+                            {
+                                <div id="subcats-@cat.Id" class="subcategory-list" style="display: none;">
+                                    @foreach (var sub in (ViewBag.Categories as List<Models.Category>).Where(s => s.ParentId == cat.Id))
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input cat-radio" type="radio" name="categoryId" id="subcat_@sub.Id" value="@sub.Id" @(filters.categoryId == sub.Id ? "checked" : "") data-parent-id="@cat.Id">
+                                            <label class="form-check-label" for="subcat_@sub.Id">@sub.Name</label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Цена -->
+                        <div class="filter-group">
+                            <h5>Цена</h5>
+                            <div class="price-inputs">
+                                <input type="number" name="minPrice" placeholder="От" class="form-control form-control-sm" value="@filters.minPrice">
+                                <input type="number" name="maxPrice" placeholder="До" class="form-control form-control-sm" value="@filters.maxPrice">
+                            </div>
+                        </div>
+
+                        <!-- Наличие -->
+                        <div class="filter-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="inStock" id="inStock" value="true"
+                                @(filters.inStock == true ? "checked" : "")>
+                                <label class="form-check-label" for="inStock">Только в наличии</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-filter-apply">Применить фильтр</button>
+                        <a asp-action="Index" class="btn btn-link btn-sm mt-2 text-muted">Сбросить</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10">
+                <!-- Сортировка -->
+                <div class="sort-bar d-flex justify-content-between align-items-center mb-4">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            Сортировка
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item @(filters.sortBy == "price_asc" ? "active" : "")"
+                                       href="@Url.Action("Index", new { categoryId = filters.categoryId, minPrice = filters.minPrice, maxPrice = filters.maxPrice, inStock = filters.inStock, sortBy = "price_asc" })">
+                                    Сначала недорогие
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item @(filters.sortBy == "price_desc" ? "active" : "")"
+                                       href="@Url.Action("Index", new { categoryId = filters.categoryId, minPrice = filters.minPrice, maxPrice = filters.maxPrice, inStock = filters.inStock, sortBy = "price_desc" })">
+                                    Сначала дорогие
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item @(filters.sortBy == "popular" ? "active" : "")"
+                                       href="@Url.Action("Index", new { categoryId = filters.categoryId, minPrice = filters.minPrice, maxPrice = filters.maxPrice, inStock = filters.inStock, sortBy = "popular" })">
+                                    Сначала популярные
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Сетка товаров -->
+                <div class="row">
+                    @if (Model.Any())
+                    {
+                        @foreach (var product in Model)
+                        {
+                            <div class="col-md-4 col-sm-6 mb-4">
+                                <div class="product-card">
+                                    <div class="product-image">
+                                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                        {
+                                            <img src="@product.ImageUrl" alt="@product.Name">
+                                        }
+                                        else
+                                        {
+                                            <div class="product-image-placeholder"><i class="bi bi-image"></i></div>
+                                        }
+                
+                                        @{
+                                            var favoriteIds = ViewBag.FavoriteProductIds as List<int> ?? new List<int>();
+                                            bool isFav = favoriteIds.Contains(product.Id);
+                                        }
+                                        <span class="stock-badge @(product.TotalStockQuantity > 10 ? "bg-success" : product.TotalStockQuantity > 0 ? "bg-warning" : "bg-danger")">
+                                            @product.StockStatusText
+                                        </span>
+                                        <button class="btn-favorite-small" onclick="toggleFavorite(@product.Id, this)">
+                                            <i class="bi @(isFav ? "bi-heart-fill" : "bi-heart")"
+                                               style="color: @(isFav ? "red" : "")"></i>
+                                        </button>
+                                    </div>
+                                    <div class="product-info">
+                                        <h5>
+                                            <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="product-title-link">
+                                                @product.Name
+                                            </a>
+                                        </h5>
+                                        <p class="product-price">@product.Price ₽</p>
+
+                                        @if (product.Stocks != null && product.Stocks.Any())
+                                        {
+                                            <div class="product-availability">
+                                                @foreach (var stock in product.Stocks.Where(s => s.Quantity > 0).Take(2))
+                                                {
+                                                    <small class="text-muted d-block">
+                                                        <i class="bi bi-geo-alt-fill text-success"></i> @stock.Branch?.Name: @stock.Quantity шт.
+                                                    </small>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="product-actions">
+                                        <button class="btn-cart-small" onclick="addToCart(@product.Id)"
+                                            @(product.TotalStockQuantity <= 0 ? "disabled" : "")>
+                                            <i class="bi bi-cart-plus"></i> В корзину
+                                        </button>
+                                    </div>            
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-5">
+                            <h3>Товары не найдены</h3>
+                            <p>Попробуйте изменить параметры фильтра.</p>
+                        </div>
+                    }
+                </div>
+
+                <!-- Показать ещё -->
+                @if (Model.Count() == 9)
+                {
+                    <div class="text-center mt-4 mb-5">
+                        <a href="@Url.Action("Index", new { categoryId = filters.categoryId, minPrice = filters.minPrice, maxPrice = filters.maxPrice, inStock = filters.inStock, sortBy = filters.sortBy, count = currentCount + 9 })"
+                               class="btn btn-load-more">
+                            Показать ещё <i class="bi bi-arrow-down"></i>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипт для  подкатегорий -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const radios = document.querySelectorAll('.cat-radio');
+        const subGroup = document.getElementById('subcategory-group');
+
+        function toggleSubcategories() {
+            document.querySelectorAll('.subcategory-list').forEach(el => el.style.display = 'none');
+            const checked = document.querySelector('.cat-radio:checked');
+            
+            if (!checked || !checked.value) {
+                subGroup.style.display = 'none';
+                return;
+            }
+
+            const parentId = checked.getAttribute('data-parent-id');
+            const targetList = document.getElementById(`subcats-${parentId}`);
+
+            if (targetList) {
+                targetList.style.display = 'block';
+                subGroup.style.display = 'block';
+            } else {
+                subGroup.style.display = 'none';
+            }
+        }
+
+        radios.forEach(r => r.addEventListener('change', toggleSubcategories));
+        toggleSubcategories();
+    });
+</script>
+
+<script>
+    document.getElementById('inStock').addEventListener('change', function() {
+        this.form.submit();
+    });
+</script>

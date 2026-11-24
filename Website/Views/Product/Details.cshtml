@@ -1,0 +1,213 @@
+﻿@model Models.Product
+
+<link rel="stylesheet" href="~/css/productDetails.css" asp-append-version="true" />
+
+<div class="product-wrapper">
+
+    <!-- Картинка + Инфо -->
+    <div class="product-grid-row product-main-row">
+        <div class="product-image-container">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name">
+            }
+            else
+            {
+                <div class="placeholder-img">Нет фото</div>
+            }
+        </div>
+
+        <div class="product-info-col">
+            <h1 class="product-title">@Model.Name</h1>
+            
+            <div class="product-price-big">@Model.Price.ToString("N0") ₽</div>
+            
+            @{
+                // Проверка наличия
+                int totalStock = Model.Stocks?.Sum(s => s.Quantity) ?? 0;
+                bool isInStock = totalStock > 0;
+                var isFav = ViewBag.IsFavorite == true;
+            }
+
+            <!-- Кнопки действий -->
+            <div class="product-actions-row">
+                <!-- В корзину -->
+                <button class="btn-product-main" onclick="addToCart(@Model.Id)"
+                    @(totalStock <= 0 ? "disabled" : "")>
+                    <i class="bi bi-cart-plus"></i> В корзину
+                </button>
+
+                <!-- Купить сейчас / Нет в наличии -->
+                @if (isInStock)
+                {
+                    <a href="@Url.Action("Checkout", "Order", new { quickBuy = @Model.Id })"
+                           class="btn-product-secondary">
+                        <i class="bi bi-lightning"></i> Купить сейчас
+                    </a>
+                }
+                else
+                {
+                    <button class="btn-product-secondary" disabled
+                            title="Товара нет в наличии"
+                            style="background: #ccc; cursor: not-allowed;">
+                        <i class="bi bi-x-circle"></i> Нет в наличии
+                    </button>
+                }
+
+                <!-- Избранное (сердечко) -->
+                <button class="btn-product-favorite" onclick="toggleFavorite(@Model.Id, this)">
+                    <i class="bi @(isFav ? "bi-heart-fill" : "bi-heart")"
+                       style="color: @(isFav ? "red" : "")"></i>
+                </button>
+            </div>
+
+            <!-- Предупреждение если товара нет -->
+            @if (!isInStock)
+            {
+                <div class="alert alert-warning mt-3"
+                     style="background: #FFF3CD; color: #856404; padding: 12px; border-radius: 8px; font-size: 14px;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Товара нет в наличии</strong>.
+                    Добавьте в избранное, чтобы узнать о поступлении.
+                </div>
+            }
+
+            <!-- Описание -->
+            <div class="desc-block">
+                <h4>Описание</h4>
+                <p>@(string.IsNullOrEmpty(Model.Description) ? "Описание отсутствует." : Model.Description)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKU и Категория + наличие -->
+    <div class="product-grid-row product-specs-row">
+        
+        <!-- Характеристики -->
+        <div class="specs-card">
+            <span class="orange-badge">Характеристики</span>
+            <ul class="specs-list">
+                <li><strong>Артикул (SKU):</strong> @(string.IsNullOrEmpty(Model.Sku) ? "—" : Model.Sku)</li>
+                <li><strong>Категория:</strong> @(Model.Category?.Name ?? "Без категории")</li>
+                <li><strong>Средний рейтинг:</strong> <span style="color:#f39c12">⭐ @ViewBag.AverageRating</span></li>
+            </ul>
+        </div>
+
+        <!-- Наличие по филиалам -->
+        <div class="availability-card">
+            <h4>Наличие в магазинах</h4>
+            @if (Model.Stocks != null && Model.Stocks.Any())
+            {
+                @foreach (var stock in Model.Stocks)
+                {
+                    <div class="availability-item">
+                        <div class="branch-details">
+                            <span class="branch-name"><i class="bi bi-geo-alt-fill"></i> @stock.Branch?.Name</span>
+                            @if (!string.IsNullOrEmpty(stock.Branch?.Adress))
+                            {
+                                <span class="branch-address"><i class="bi bi-signpost-split"></i> @stock.Branch.Adress</span>
+                            }
+                            @if (!string.IsNullOrEmpty(stock.Branch?.WorkTime))
+                            {
+                                <span class="branch-time"><i class="bi bi-clock"></i> @stock.Branch.WorkTime</span>
+                            }
+                        </div>
+                
+                        <div class="branch-quantity">
+                            @if (stock.Quantity > 10)
+                            {
+                                <span class="status-green">✅ В наличии (@stock.Quantity шт.)</span>
+                            }
+                            else if (stock.Quantity > 0)
+                            {
+                                <span class="status-yellow">⚠️ Мало (@stock.Quantity шт.)</span>
+                            }
+                            else
+                            {
+                                <span class="status-red">❌ Нет в наличии</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">Нет в наличии</p>
+            }
+        </div>
+    </div>
+
+
+    <!-- отзывы -->
+    <div class="reviews-section">
+        <h3>Отзывы покупателей (@ViewBag.Reviews?.Count)</h3>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <!-- Форма добавления отзыва -->
+        <form asp-action="AddReview" method="post" class="review-form-card">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Ваше имя:</label>
+                    <input type="text" name="authorName" class="form-control" value="@ViewBag.AuthorName" required />
+                </div>
+                <div class="form-group">
+                    <label>Оценка:</label>
+                    <select name="rating" class="form-select" required>
+                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                        <option value="3">⭐⭐⭐ (3)</option>
+                        <option value="2">⭐⭐ (2)</option>
+                        <option value="1">⭐ (1)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <textarea name="content" placeholder="Напишите отзыв..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn-submit-review">Опубликовать отзыв</button>
+        </form>
+
+        <!-- Список отзывов -->
+        <div class="reviews-grid">
+            @if (ViewBag.Reviews != null && ((List<Models.Review>)ViewBag.Reviews).Any())
+            {
+                @foreach (var review in (List<Models.Review>)ViewBag.Reviews)
+                {
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-author">@review.AuthorName</div>
+                            <div class="review-rating">
+                                @for (int i = 0; i < review.Rating; i++)
+                                {
+                                    <span>⭐</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="review-content">@review.Content</div>
+                        <div class="review-footer">
+                            <span class="date">@review.CreatedAt.ToString("dd.MM.yyyy")</span>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-reviews">
+                    <p>Отзывов пока нет. Оставьте первый!</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

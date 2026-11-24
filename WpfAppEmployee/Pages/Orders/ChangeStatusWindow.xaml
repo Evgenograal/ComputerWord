@@ -1,0 +1,42 @@
+﻿<Window x:Class="WpfAppEmployee.Pages.Orders.ChangeStatusWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfAppEmployee.Pages.Orders"
+        mc:Ignorable="d"
+        Title="ChangeStatusWindow" Height="400" Width="400">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Выберите новый статус:" 
+                   FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,15"/>
+
+        <StackPanel Grid.Row="1">
+            <RadioButton x:Name="RbProcessing" Content="🔄 В обработке" 
+                         FontSize="14" Padding="10" GroupName="Status"/>
+            <RadioButton x:Name="RbReady" Content="✅ Готов к выдаче" 
+                         FontSize="14" Padding="10" GroupName="Status"/>
+            <RadioButton x:Name="RbShipped" Content="🚚 В доставке" 
+                         FontSize="14" Padding="10" GroupName="Status"/>
+            <RadioButton x:Name="RbCompleted" Content="✔️ Выдан клиенту" 
+                         FontSize="14" Padding="10" GroupName="Status"/>
+            <RadioButton x:Name="RbCancelled" Content="❌ Отменен" 
+                         FontSize="14" Padding="10" GroupName="Status"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Отмена" Width="100" Height="35" Margin="0,0,10,0"
+                    Background="#95A5A6" Foreground="White" FontSize="14"
+                    BorderThickness="0" Cursor="Hand" Click="BtnCancel_Click"/>
+            <Button Content="Сохранить" Width="120" Height="35"
+                    Background="#27AE60" Foreground="White" FontSize="14"
+                    BorderThickness="0" Cursor="Hand" Click="BtnSave_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

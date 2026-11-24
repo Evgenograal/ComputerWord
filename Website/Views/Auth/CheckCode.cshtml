@@ -1,0 +1,35 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Введите код</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet">
+    </head>
+    <body>
+        <div class="auth-wrapper">
+            <div class="auth-card">
+                <h2 class="auth-title">Введите код</h2>
+            
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger mb-3">@ViewBag.Error</div>
+                }
+
+                <p class="mb-3">Код отправлен на <strong>@ViewBag.Email</strong></p>
+            
+                <form asp-action="CheckCode" method="post">
+                    <input type="text" name="code" class="auth-input" placeholder="000000" maxlength="6" required>
+                    <button type="submit" class="btn-auth">Подтвердить</button>
+                </form>
+            
+                <p class="auth-text">Код действителен в течение 10 минут</p>
+                <a asp-action="LoginOrRegister" class="auth-back">← Изменить email</a>
+            </div>
+        </div>
+    </body>
+</html>

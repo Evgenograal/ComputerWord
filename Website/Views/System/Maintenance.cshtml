@@ -1,0 +1,121 @@
+﻿@using Models
+@{
+    ViewData["Title"] = "Технические работы";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Компьютерный мир</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .maintenance-container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 600px;
+        }
+        .maintenance-icon {
+            font-size: 120px;
+            color: #667eea;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+        .maintenance-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .maintenance-message {
+            font-size: 18px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .maintenance-status {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 20px;
+        }
+        .contact-info {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+        .contact-info a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="maintenance-container">
+        <i class="bi bi-tools maintenance-icon"></i>
+        
+        <h1 class="maintenance-title">Технические работы</h1>
+        
+        <p class="maintenance-message">
+            @(ViewBag.ClientMessage)
+        </p>
+
+        <div class="maintenance-status">
+            @if (ViewBag.Mode == SystemMode.Inventory)
+            {
+                <span>Инвентаризация</span>
+            }
+            else if (ViewBag.Mode == SystemMode.Maintenance)
+            {
+                <span>Техническое обслуживание</span>
+            }
+        </div>
+
+        <div class="contact-info">
+            <p class="text-muted mb-3">По всем вопросам обращайтесь:</p>
+            <a href="tel:83952230800"><i class="bi bi-telephone"></i> xx-xx-xx</a>
+            <a href="mailto:wordPC@bk.ru"><i class="bi bi-envelope"></i> wordPC@bk.ru</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Автоматическая проверка статуса каждые 30 секунд
+        setInterval(async () => {
+            try {
+                const response = await fetch('/api/system-status');
+                const data = await response.json();
+                
+                if (data.mode === 'Normal') {
+                    // Если режим штатный, перезагружаем страницу
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

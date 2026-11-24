@@ -1,0 +1,338 @@
+﻿<Window x:Class="WpfAppEmployee.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfAppEmployee"
+        mc:Ignorable="d"
+        Title="Главная" Height="900" Width="1300" Cursor="Hand" Icon="/coding.png">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Навигация -->
+        <Border Grid.Column="0" Background="#2C3E50">
+            <StackPanel Margin="0,40,0,0" Cursor="">
+                <StackPanel Margin="20,0,20,0">
+                    <TextBlock x:Name="TxtUserName" Text="Пользователь"
+                               Foreground="White" FontWeight="Bold" FontSize="24"/>
+                    <TextBlock x:Name="TxtUserRole" Text="Роль" Foreground="#BDC3C7" FontSize="20"/>
+                </StackPanel>
+                <Button x:Name="BtnDashboard" Content="Главная" Height="75" Background="Transparent" Foreground="White" BorderThickness="0"  HorizontalContentAlignment="Left" Padding="25,0,0,0" FontSize="36" FontWeight="Bold" Cursor="Hand" Click="BtnDashboard_Click" Width="400"/>
+                
+                <ToggleButton x:Name="BtnOrderToggle" 
+                    Content="🛒 Заказы" 
+                    Height="50"
+                    Background="Transparent" Foreground="White"
+                    BorderThickness="0" HorizontalContentAlignment="Left" 
+                    Padding="25,0,0,0" FontSize="24" Cursor="Hand"
+                    Checked="BtnOrderToggle_Checked" 
+                    Unchecked="BtnOrderToggle_Unchecked">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="{TemplateBinding Background}" 
+                        Padding="{TemplateBinding Padding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter Grid.Column="0" 
+                                            VerticalAlignment="Center"/>
+                                            <Path Grid.Column="1" 
+                                x:Name="Arrow"
+                                Data="M 0 0 L 4 4 L 8 0 Z" 
+                                Fill="White" 
+                                VerticalAlignment="Center" 
+                                Margin="10,0,15,0">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="0"/>
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Arrow" Property="LayoutTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="180"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+
+                <StackPanel x:Name="SubMenuOrder" Visibility="Collapsed">
+                    <Button Content="Выдать заказ" Height="45" 
+                    Background="#34495E" Foreground="#ECF0F1"
+                    BorderThickness="0" HorizontalContentAlignment="Left" 
+                    Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                    Click="BtnIssuanceOrder_Click"/>
+
+                    <Button Content="База заказов" Height="45" 
+                    Background="#34495E" Foreground="#ECF0F1"
+                    BorderThickness="0" HorizontalContentAlignment="Left" 
+                    Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                    Click="BtnOrderDB_Click"/>
+                </StackPanel>
+
+                <ToggleButton x:Name="BtnProductsToggle" 
+                              Content="📦 Товары" 
+                              Height="50"
+                              Background="Transparent" Foreground="White"
+                              BorderThickness="0" HorizontalContentAlignment="Left" 
+                              Padding="25,0,0,0" FontSize="24" Cursor="Hand"
+                              Checked="BtnProductsToggle_Checked" 
+                              Unchecked="BtnProductsToggle_Unchecked">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{TemplateBinding Background}" 
+                                 Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" 
+                                                    VerticalAlignment="Center"/>
+                                    <Path Grid.Column="1" 
+                                          x:Name="Arrow"
+                                          Data="M 0 0 L 4 4 L 8 0 Z" 
+                                          Fill="White" 
+                                          VerticalAlignment="Center" 
+                                          Margin="10,0,15,0">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="0"/>
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Arrow" Property="LayoutTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="180"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+
+                <StackPanel x:Name="SubMenuProducts" Visibility="Collapsed">
+                    <Button Content="Управление товарами" Height="45" 
+                            Background="#34495E" Foreground="#ECF0F1"
+                            BorderThickness="0" HorizontalContentAlignment="Left" 
+                            Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                            Click="BtnManageProduct_Click"/>
+
+                    <Button Content="Новости и товары дня" Height="45" 
+                            Background="#34495E" Foreground="#ECF0F1"
+                            BorderThickness="0" HorizontalContentAlignment="Left" 
+                            Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                            Click="BtnNews_Click"/>
+
+
+                    <Button Content="Отзывы" Height="45" 
+                            Background="#34495E" Foreground="#ECF0F1"
+                            BorderThickness="0" HorizontalContentAlignment="Left" 
+                            Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                            Click="BtnReviews_Click"/>
+                </StackPanel>
+
+                <ToggleButton x:Name="BtnUsersToggle" 
+                          Content="👥 Пользователи" 
+                          Height="50"
+                          Background="Transparent" Foreground="White"
+                          BorderThickness="0" HorizontalContentAlignment="Left" 
+                          Padding="25,0,0,0" FontSize="24" Cursor="Hand"
+                          Checked="BtnUsersToggle_Checked" 
+                          Unchecked="BtnUsersToggle_Unchecked">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{TemplateBinding Background}" 
+                                Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" 
+                                                  VerticalAlignment="Center"/>
+                                    <Path Grid.Column="1" 
+                                      x:Name="Arrow"
+                                      Data="M 0 0 L 4 4 L 8 0 Z" 
+                                      Fill="White" 
+                                      VerticalAlignment="Center" 
+                                      Margin="10,0,15,0">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="0"/>
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Arrow" Property="LayoutTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="180"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+
+                <StackPanel x:Name="SubMenuUsers" Visibility="Collapsed">
+                    <Button Content="База сотрудников" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnStaff_Click"/>
+
+                    <Button Content="База клиентов" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnClients_Click"/>
+
+                    <Button Content="Роли в системе" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnRoles_Click"/>
+
+                    <Button Content="Журнал аудита" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnAudit_Click"/>
+                </StackPanel>
+
+                <ToggleButton x:Name="BtnReportsToggle" 
+                          Content="📄 Отчёты" 
+                          Height="50"
+                          Background="Transparent" Foreground="White"
+                          BorderThickness="0" HorizontalContentAlignment="Left" 
+                          Padding="25,0,0,0" FontSize="24" Cursor="Hand"
+                          Visibility="Collapsed"
+                          Checked="BtnReportsToggle_Checked" 
+                          Unchecked="BtnReportsToggle_Unchecked">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{TemplateBinding Background}" 
+                                Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" 
+                                                  VerticalAlignment="Center"/>
+                                    <Path Grid.Column="1" 
+                                      x:Name="Arrow"
+                                      Data="M 0 0 L 4 4 L 8 0 Z" 
+                                      Fill="White" 
+                                      VerticalAlignment="Center" 
+                                      Margin="10,0,15,0">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="0"/>
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Arrow" Property="LayoutTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="180"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+
+                <StackPanel x:Name="SubMenuReports" Visibility="Collapsed">
+                    <Button Content="Отчёт по продажам" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnSales_Click"/>
+
+                    <Button Content="Отчёт по товарам" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnProductSale_Click"/>
+
+                    <Button Content="Отчёт по клиентам" Height="45" 
+                        Background="#34495E" Foreground="#ECF0F1"
+                        BorderThickness="0" HorizontalContentAlignment="Left" 
+                        Padding="50,0,0,0" FontSize="18" Cursor="Hand"
+                        Click="BtnUserSales_Click"/>
+                </StackPanel>
+
+                <Button x:Name="BtnVacancies" Content="💼 Вакансии" Height="50" Background="Transparent" Foreground="White" BorderThickness="0" HorizontalContentAlignment="Left" Padding="25,0,0,0" FontSize="24" Cursor="Hand" Click="BtnVacancies_Click" Visibility="Collapsed"/>
+
+                <Button x:Name="BtnSystemStatus" Content="⚙️ Статус системы" Height="50" Background="Transparent" Foreground="White" BorderThickness="0" HorizontalContentAlignment="Left" Padding="25,0,0,0" FontSize="24" Cursor="Hand" Click="BtnSystemStatus_Click" Visibility="Collapsed"/>
+
+                <Button x:Name="BtnProfile" Content="👤 Мой профиль" Height="50" Background="Transparent" Foreground="White" BorderThickness="0" HorizontalContentAlignment="Left" Padding="25,0,0,0" FontSize="24" Cursor="Hand" Click="BtnProfile_Click"/>
+
+                <Button x:Name="BtnHelp" Content="🆘 Помощь" Height="50" Background="Transparent" Foreground="White" BorderThickness="0" HorizontalContentAlignment="Left" Padding="25,0,0,0" FontSize="24" Cursor="Hand" Click="BtnHelp_Click"/>
+
+                <Button Content="🚪 Выйти" Height="50" Margin="20,20,20,0" Background="#E74C3C" Foreground="White" BorderThickness="0" FontSize="24" Cursor="Hand" Click="BtnLogout_Click"/>
+            </StackPanel>
+        </Border>
+        
+        <!-- Основное пространство отркытия страниц вкладок -->
+        <Border Grid.Column="1" Background="#F5F5F5" Margin="10">
+            <TabControl x:Name="MainTabs" Background="Transparent" BorderThickness="0">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="5,0" FontSize="14"/>
+                                        <Button Content="✕" Width="18" Height="18" Margin="5,0,0,0"
+                                        Background="Transparent" BorderThickness="0" 
+                                        Foreground="#C0392B" FontSize="10" Cursor="Hand"
+                                        Click="CloseTab_Click"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TabItem">
+                                    <Border x:Name="Border" Background="#FFBE98" BorderBrush="#E67E22" 
+                                    BorderThickness="1,1,1,0" CornerRadius="5,5,0,0" Margin="2,0,0,0">
+                                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,5"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="#FFBE98"/>
+                                            <Setter TargetName="Border" Property="BorderBrush" Value="#E67E22"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="#FFD0B0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TabControl.Resources>
+            </TabControl>
+        </Border>
+    </Grid>
+</Window>

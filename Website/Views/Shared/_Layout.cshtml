@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]Компьютерный мир</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="top-header">
+        <div class="container-fluid px-4 position-relative">
+            <div class="row align-items-center">
+            
+                <div class="col-md-3 col-12 mb-2 mb-md-0">
+                    <a href="/" class="logo-text">Компьютерный мир</a>
+                </div>
+            
+                <div class="col-md-6 col-12">
+                    <div class="search-container text-center">
+                        <input type="text" class="form-control search-input" placeholder="Поиск" aria-label="Поиск">
+                        <button class="btn search-btn" type="button">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3 col-12">
+                    <div class="user-actions">
+                        @if (Context.Session.GetString("UserId") != null)
+                        {
+                            <a asp-controller="Favorites" asp-action="Index" class="action-item">
+                                <i class="bi bi-heart"></i>
+                                <span>Избранное</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Auth" asp-action="LoginOrRegister" class="action-item"
+                                   title="Войдите, чтобы добавлять в избранное">
+                                <i class="bi bi-heart"></i>
+                                <span>Избранное</span>
+                            </a>
+                        }
+
+                        @if (Context.Session.GetString("UserId") != null)
+                        {
+                            <a asp-controller="Cart" asp-action="Index" class="action-item">
+                                <i class="bi bi-cart"></i>
+                                <span>Корзина</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Auth" asp-action="LoginOrRegister" class="action-item"
+                                   title="Войдите, чтобы добавлять товары в корзину">
+                                <i class="bi bi-cart"></i>
+                                <span>Корзина</span>
+                            </a>
+                        }
+
+                        @if (Context.Session.GetString("UserId") != null)
+                        {
+                            <a asp-controller="Account" asp-action="Index" class="action-item">
+                                <i class="bi bi-person-circle"></i>
+                                <span>@Context.Session.GetString("Username")</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Auth" asp-action="LoginOrRegister" class="action-item">
+                                <i class="bi bi-person"></i>
+                                <span>Войти</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container-fluid px-4 d-flex align-items-center">
+            <a asp-controller="Catalog" asp-action="Index" class="btn-catalog">Каталог</a>
+            <div class="nav-items ms-4">
+                <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="1">Компьютеры</a> |
+                <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="2">Ноутбуки</a> |
+                <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="7">Комплектующие</a> |
+                <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="17">Периферия</a> |
+                <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="25">Программы</a>
+            </div>
+        </div>
+    </nav>
+
+
+    <main class="container-fluid px-4 my-5">
+        @RenderBody()
+    </main>
+
+
+    <footer class="site-footer">
+        <div class="container-fluid px-4">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4 footer-medium">
+                    <h5 class="footer-heading">О магазине</h5>
+                    <p class="footer-text">«Компьютерный мир» — официальный дилер ведущих брендов компьютерной техники в Иркутске.</p>
+                    <p class="footer-text footer-bold mt-3">Новости и акции только для своих</p>
+                    <div class="input-group mb-2">
+                        <input type="email" class="form-control subscribe-input" placeholder="Email">
+                        <button class="btn btn-subscribe">Подписаться</button>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="subscribeCheck" checked>
+                        <label class="form-check-label footer-checkbox-text" for="subscribeCheck">
+                            Нажимая «Подписаться», я даю согласие на получение рекламной рассылки
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4 footer-large">
+                    <h5 class="footer-heading">Помощь</h5>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="HowToChoose">Как выбрать товар</a></li>
+                        <li><a asp-controller="Home" asp-action="ServiceCenter">Сервисный центр</a></li>
+                        <li><a asp-controller="Home" asp-action="CorporateClients">Корпоративным клиентам</a></li>
+                        <li><a asp-controller="Vacancy" asp-action="Index">Вакансии</a></li>
+                        <li><a asp-controller="Home" asp-action="PartnerProgram">Партнерская программа</a></li>
+                        <li><a asp-controller="Home" asp-action="FAQ">FAQ и помощь</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4 footer-large">
+                    <h5 class="footer-heading">Покупателям</h5>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="DeliveryAndPayment">Доставка и оплата</a></li>
+                        <li><a asp-controller="Home" asp-action="WarrantyAndReturn">Гарантия и возврат</a></li>
+                        <li><a asp-controller="Home" asp-action="OrderStorage">Хранение заказов</a></li>
+                        <li><a asp-controller="Home" asp-action="TrackOrder">Отследить заказ</a></li>
+                        <li><a asp-controller="Account" asp-action="Index">Личный кабинет</a></li>
+                        <li><a asp-controller="Home" asp-action="Reviews">Отзывы</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4 footer-medium">
+                    <h5 class="footer-heading">Контакты</h5>
+                    <div class="contact-info">
+                        <p class="footer-text"><i class="bi bi-geo-alt-fill contact-icon"></i> Адрес: г. Иркутск, ул. Урицкого, д. 10</p>
+                        <p class="footer-text"><i class="bi bi-telephone-fill contact-icon"></i> Телефон: xx-xx-xx</p>
+                        <p class="footer-text"><i class="bi bi-envelope-fill contact-icon"></i> Email: wordPC@bk.ru</p>
+                        <p class="footer-text footer-bold mt-3">Часы работы:</p>
+                        <p class="footer-text mb-1">Пн-Пт: 9:00–20:00</p>
+                        <p class="footer-text mb-3">Сб-Вс: 10:00–18:00</p>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="bottom-bar">
+                <div class="row align-items-center">
+                    <div class="col-lg-3 col-md-4 text-start mb-2 mb-md-0 footer-bottom-text">
+                        &copy; 2026 Компьютерный мир. Все права защищены.
+                    </div>
+    
+                    <div class="col-lg-6 col-md-4 text-center">
+                        <div class="bottom-links footer-bottom-links">
+                            <a asp-controller="Home" asp-action="Privacy">Политика конфиденциальности</a>
+                            <a asp-controller="Home" asp-action="UserAgreement">Пользовательское соглашение</a>
+                            <a asp-controller="Home" asp-action="Offer">Оферта</a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4 d-none d-md-block">
+                        <div class="social-icons mt-3">
+                            <a href="#" class="social-icon youtube" title="YouTube">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="51" height="51" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.007 2.007 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.007 2.007 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31.4 31.4 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.007 2.007 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A99.788 99.788 0 0 1 7.858 2h.193zM6.4 5.209v4.818l4.157-2.408L6.4 5.209z" />
+                                </svg>
+                            </a>
+                            <a href="#" class="social-icon vk" title="ВКонтакте">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="51" height="51" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M15.683 3.14c.1-.334 0-.584-.475-.584h-1.576c-.4 0-.584.209-.684.434 0 0-.801 1.937-1.927 3.202-.367.367-.526.484-.735.484-.105 0-.263-.117-.263-.451V3.14c0-.401-.114-.584-.443-.584H8.16c-.251 0-.401.186-.401.363 0 .381.568.468.626 1.535v2.316c0 .51-.092.601-.293.601-.526 0-1.81-1.919-2.57-4.105-.151-.418-.3-.584-.703-.584H3.243c-.451 0-.543.209-.543.434 0 .401.518 2.419 2.403 5.071 1.26 1.802 3.029 2.777 4.655 2.777.968 0 1.086-.218 1.086-.584v-2.135c0-.401.084-.484.367-.484.209 0 .568.105 1.402.91.952.952 1.111 1.386 1.636 1.386h1.576c.451 0 .677-.209.543-.626-.142-.418-.651-1.019-1.319-1.728-.367-.401-.91-.835-1.078-1.052-.251-.334-.186-.484 0-.785 0 0 1.886-2.636 2.078-3.537z" />
+                                </svg>
+                            </a>
+                            <a href="#" class="social-icon telegram" title="Telegram">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="51" height="51" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.287 5.906c-.778.324-2.334.994-4.666 2.01-.378.15-.577.298-.595.442-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294.26.006.549-.1.868-.32 2.179-1.471 3.304-2.214 3.374-2.23.05-.012.12-.026.166.016.047.041.042.12.037.141-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8.154 8.154 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629.093.06.183.125.27.187.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.426 1.426 0 0 0-.013-.315.337.337 0 0 0-.114-.217.526.526 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09z" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // Добавление в избранное
+    async function toggleFavorite(productId, btn) {
+        const icon = btn?.querySelector('i');
+    
+        try {
+            const response = await fetch(`/Favorites/Toggle?productId=${productId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+        
+            const data = await response.json();
+        
+            if (data.success && icon) {
+                // Иконка
+                if (data.isAdded) {
+                    icon.classList.remove('bi-heart');
+                    icon.classList.add('bi-heart-fill');
+                    icon.style.color = 'red';
+                } else {
+                    icon.classList.remove('bi-heart-fill');
+                    icon.classList.add('bi-heart');
+                    icon.style.color = '';
+                }
+            } else if (!data.success) {
+                // ошибка авторизации
+                if (data.message === "Необходимо авторизоваться") {
+                    window.location.href = '/Auth/LoginOrRegister';
+                } else {
+                    console.warn(data.message);
+                }
+            }
+        } catch (error) {
+            console.error("Ошибка при работе с избранным:", error);
+        }
+    }
+    // Добавление в корзину
+    async function addToCart(productId, quantity = 1) {
+        try {
+            const formData = new FormData();
+            formData.append('productId', productId);
+            formData.append('quantity', quantity);
+
+            const response = await fetch('/Cart/Add', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+        
+            if (!data.success) {
+                if (data.message === "Необходимо авторизоваться") {
+                    window.location.href = '/Auth/LoginOrRegister';
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Ошибка соединения с сервером');
+        }
+    }
+
+    async function updateCartCount() {
+        const cartIcon = document.querySelector('.action-item[href="/Cart"] i');
+        if (cartIcon) {
+            cartIcon.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                cartIcon.style.transform = 'scale(1)';
+            }, 300);
+        }
+    }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

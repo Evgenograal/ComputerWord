@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "Отзывы";
+}
+
+<div class="container py-5">
+    
+    <h1 class="mb-4">Отзывы</h1>
+    
+    <p class="mb-4">Отзывы клиентов помогают нам улучшать сервис и дают новым покупателям представление о качестве нашей работы.</p>
+
+    <h3 class="mt-5 mb-3">Как правильно и информативно оставить отзыв</h3>
+    <p>Вы можете оставить отзыв после получения заказа в филиале. Для этого воспользуйтесь формой ниже или обратитесь к сотруднику магазина.</p>
+    
+    <p>В отзыве можно указать:</p>
+    <ul class="mb-4">
+        <li>Качество товара</li>
+        <li>Удобство получения заказа</li>
+        <li>Работу персонала</li>
+        <li>Общее впечатление от покупки</li>
+    </ul>
+
+    <h3 class="mt-5 mb-3">Модерация отзывов</h3>
+    <p>Все отзывы проходят предварительную проверку. Мы публикуем как положительные, так и конструктивные отзывы, если они не содержат оскорблений и нарушений законодательства.</p>
+
+    <h3 class="mt-5 mb-3">Важно знать</h3>
+    <ul class="mb-4">
+        <li>Отзывы публикуются без дальнейшего редактирования</li>
+        <li>Мы не удаляем отзывы за критику</li>
+        <li>Все отзывы публикуются анонимно в соответствии защиты данных</li>
+    </ul>
+
+    <p class="mb-4">Если у вас возникли вопросы или предложения — свяжитесь с нами напрямую, мы всегда открыты к диалогу.</p>
+
+    <div class="card mt-5 mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Оставить отзыв</h4>
+        </div>
+        <div class="card-body">
+            <form>
+                <div class="mb-3">
+                    <label for="reviewName" class="form-label">Ваше имя</label>
+                    <input type="text" class="form-control" id="reviewName" placeholder="Введите ваше имя">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="reviewEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="reviewEmail" placeholder="your@email.com">
+                </div>
+
+                <div class="mb-3">
+                    <label for="reviewRating" class="form-label">Оценка</label>
+                    <select class="form-select" id="reviewRating">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 - Отлично)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 - Хорошо)</option>
+                        <option value="3">⭐⭐⭐ (3 - Нормально)</option>
+                        <option value="2">⭐⭐ (2 - Плохо)</option>
+                        <option value="1">⭐ (1 - Ужасно)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reviewText" class="form-label">Ваш отзыв</label>
+                    <textarea class="form-control" id="reviewText" rows="5" placeholder="Расскажите о вашем опыте покупки..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success" disabled>Отправить отзыв</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <h3 class="mb-4">Примеры отзывы</h3>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Александр М.</h5>
+                    <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                </div>
+                <p class="text-muted small mb-2">15 января 2026</p>
+                <p>Отличный магазин! Быстро оформили заказ, персонал вежливый. Процессор получил в тот же день, мощный работает отлично. Рекомендую! </p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Дмитрий С.</h5>
+                    <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                </div>
+                <p class="text-muted small mb-2">8 января 2026</p>
+                <p>Покупал ноутбук. Помогли с выбором, всё объяснили, показали. Очень доволен обслуживанием!</p>
+            </div>
+        </div>
+    </div>
+
+</div>

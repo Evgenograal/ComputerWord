@@ -1,0 +1,282 @@
+﻿@{
+    var news = ViewBag.News as List<Models.News>;
+    var productsOfDay = ViewBag.ProductsOfDay as List<Models.Product>;
+    var popularProducts = ViewBag.PopularProducts as List<Models.Product>;
+}
+
+<section class="hero-section mb-5">
+    <div class="container-fluid px-4">
+        <div class="row g-4">
+            
+            <div class="col-lg-8">
+                <div class="promo-banner">
+                    <h3 class="section-title-sm mb-3">Специальные акции - только для вас</h3>
+                    <div class="carousel-wrapper" id="newsCarousel">
+                        @if (news != null && news.Any())
+                        {
+                            @foreach (var item in news)
+                            {
+                                <div class="carousel-item">
+                                    <div class="news-slide-content">
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.Title" class="slide-image">
+                                        }
+                                        <div class="slide-text">
+                                            <div class="slide-date">
+                                                <i class="bi bi-calendar-event"></i> @item.PublishedAt.ToString("dd.MM.yyyy")
+                                            </div>
+                                            <h4>@item.Title</h4>
+                                            <p class="slide-excerpt">
+                                                @(item.Content?.Length > 150 ? item.Content.Substring(0, 150) + "..." : item.Content)
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="carousel-item">
+                                <div class="empty-state">
+                                    <i class="bi bi-megaphone"></i>
+                                    <p>Специальные предложения появятся здесь</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="carousel-controls">
+                        <button class="carousel-arrow" onclick="moveNews(-1)">
+                            <i class="bi bi-arrow-left-circle-fill"></i>
+                        </button>
+    
+                        <div class="carousel-dots" id="newsDots"></div>
+    
+                        <button class="carousel-arrow" onclick="moveNews(1)">
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Товар дня -->
+            <div class="col-lg-4">
+                <div class="day-product-banner">
+                    <h3 class="section-title-sm mb-3 text-center">Товар дня</h3>
+        
+                    <div class="carousel-wrapper" id="productCarousel">
+                        @if (productsOfDay != null && productsOfDay.Any())
+                        {
+                            @foreach (var product in productsOfDay)
+                            {
+                                <div class="carousel-item">
+                                    <div class="product-card product-day-card">
+                                        <div class="product-image">
+                                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                            {
+                                                <img src="@product.ImageUrl" alt="@product.Name">
+                                            }
+                                            else
+                                            {
+                                                <div class="product-image-placeholder">
+                                                    <i class="bi bi-image"></i>
+                                                </div>
+                                            }
+
+                                            @{
+                                                var favoriteIds = ViewBag.FavoriteProductIds as List<int> ?? new List<int>();
+                                                bool isFav = favoriteIds.Contains(product.Id);
+                                            }
+                                            <button class="btn-favorite-small" onclick="toggleFavorite(@product.Id, this)">
+                                                <i class="bi @(isFav ? "bi-heart-fill" : "bi-heart")"
+                                                   style="color: @(isFav ? "red" : "")"></i>
+                                            </button>
+                                            <span class="stock-badge @(product.TotalStockQuantity > 10 ? "bg-success" : product.TotalStockQuantity > 0 ? "bg-warning" : "bg-danger")">
+                                                @product.StockStatusText
+                                            </span>
+                                        </div>
+                                        <div class="product-info">
+                                            <h5>
+                                                <a href="@Url.Action("Details", "Product", new { id = product.Id })"
+                                                       class="product-title-link">
+                                                    @product.Name
+                                                </a>
+                                            </h5>
+                                            <p class="product-price">@product.Price ₽</p>
+                                            <button class="btn-cart-small" onclick="addToCart(@product.Id)"
+                                                @(product.TotalStockQuantity <= 0 ? "disabled" : "")>
+                                                <i class="bi bi-cart-plus"></i> В корзину
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="carousel-item">
+                                <div class="empty-state">
+                                    <i class="bi bi-box-seam"></i>
+                                    <p>К сожалению, товаров дня нету</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+        
+                    <div class="carousel-controls">
+                        <button class="carousel-arrow" onclick="moveProduct(-1)">
+                            <i class="bi bi-arrow-left-circle-fill"></i>
+                        </button>
+    
+                        <div class="carousel-dots" id="productDots"></div>
+    
+                        <button class="carousel-arrow" onclick="moveProduct(1)">
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>            
+        </div>
+    </div>
+</section>
+
+<section class="popular-products mb-5">
+    <div class="container-fluid px-4">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="section-title">Популярные товары</h3>
+            </div>
+        </div>
+        <div class="row">
+            @if (popularProducts != null && popularProducts.Any())
+            {
+                @foreach (var product in popularProducts)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="product-card">
+                            <div class="product-image">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name">
+                                }
+                                else
+                                {
+                                    <div class="product-image-placeholder">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                }
+
+                                @{
+                                    var favoriteIds = ViewBag.FavoriteProductIds as List<int> ?? new List<int>();
+                                    bool isFav = favoriteIds.Contains(product.Id);
+                                }
+                                <button class="btn-favorite-small" onclick="toggleFavorite(@product.Id, this)">
+                                    <i class="bi @(isFav ? "bi-heart-fill" : "bi-heart")"
+                                       style="color: @(isFav ? "red" : "")"></i>
+                                </button>
+                                <span class="stock-badge @(product.TotalStockQuantity > 10 ? "bg-success" : product.TotalStockQuantity > 0 ? "bg-warning" : "bg-danger")">
+                                    @product.StockStatusText
+                                </span>
+                            </div>
+                            <div class="product-info">
+                                <h5>
+                                    <a href="@Url.Action("Details", "Product", new { id = product.Id })"
+                                           class="product-title-link">
+                                        @product.Name
+                                    </a>
+                                </h5>
+                                <p class="product-price">@product.Price ₽</p>
+                                <button class="btn-cart-small" onclick="addToCart(@product.Id)"
+                                    @(product.TotalStockQuantity <= 0 ? "disabled" : "")>
+                                    <i class="bi bi-cart-plus"></i>В корзину
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                @for (int i = 0; i < 8; i++)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="product-card">
+                            <div class="product-image-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                            <div class="product-info">
+                                <h5>Название товара</h5>
+                                <p class="product-price">0 ₽</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Инициализация карусели
+        function initCarousel(wrapperId, dotsId) {
+            const wrapper = document.getElementById(wrapperId);
+            if (!wrapper) return { items: [], current: 0, total: 0, dots: [] };
+        
+            const items = wrapper.querySelectorAll('.carousel-item');
+            const dotsContainer = document.getElementById(dotsId);
+        
+            // Точки
+            items.forEach((_, i) => {
+                const dot = document.createElement('span');
+                dot.className = i === 0 ? 'dot active' : 'dot';
+                dot.onclick = () => {
+                    showSlide(items, i);
+                    updateDots(dotsContainer.querySelectorAll('.dot'), i);
+                };
+                dotsContainer.appendChild(dot);
+            });
+
+            // Только первый слайд
+            items.forEach((item, i) => {
+                item.style.display = i === 0 ? 'block' : 'none';
+            });
+        
+            return { items, current: 0, total: items.length, dots: dotsContainer.querySelectorAll('.dot') };
+        }
+
+        function showSlide(items, index) {
+            items.forEach(el => el.style.display = 'none');
+            items[index].style.display = 'block';
+            return index;
+        }
+
+        function updateDots(dots, activeIndex) {
+            dots.forEach((d, i) => {
+                if (i === activeIndex) {
+                    d.classList.add('active');
+                } else {
+                    d.classList.remove('active');
+                }
+            });
+        }
+
+        // Карусель
+        let newsCarousel = initCarousel('newsCarousel', 'newsDots');
+        let prodCarousel = initCarousel('productCarousel', 'productDots');
+
+        function moveNews(dir) {
+            if (newsCarousel.total === 0) return;
+            let next = (newsCarousel.current + dir + newsCarousel.total) % newsCarousel.total;
+            newsCarousel.current = showSlide(newsCarousel.items, next);
+            updateDots(newsCarousel.dots, newsCarousel.current);
+        }
+
+        function moveProduct(dir) {
+            if (prodCarousel.total === 0) return;
+            let next = (prodCarousel.current + dir + prodCarousel.total) % prodCarousel.total;
+            prodCarousel.current = showSlide(prodCarousel.items, next);
+            updateDots(prodCarousel.dots, prodCarousel.current);
+        }
+    </script>
+}

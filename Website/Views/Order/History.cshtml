@@ -1,0 +1,100 @@
+﻿@model Website.ViewModels.OrderHistoryViewModel
+
+@{
+    ViewData["Title"] = "История заказов";
+}
+
+<link rel="stylesheet" href="~/css/order-history.css" asp-append-version="true" />
+
+<div class="order-history-page">
+    <div class="container-fluid px-4 py-5">
+        <div class="page-header">
+            <h1>История заказов</h1>
+            <a href="@Url.Action("Index", "Catalog")" class="back-link">
+                <i class="bi bi-arrow-left"></i> Вернуться к покупкам
+            </a>
+        </div>
+
+        <div class="orders-grid">
+            <!-- Активные заказы -->
+            <div class="orders-section">
+                <h2 class="section-title">Активные заказы</h2>
+                
+                @if (Model.ActiveOrders.Any())
+                {
+                    <div class="orders-table">
+                        <div class="table-header">
+                            <div>Код заказа</div>
+                            <div class="rightcol">Статус</div>
+                        </div>
+                        
+                        @foreach (var order in Model.ActiveOrders)
+                        {
+                            <div class="table-row" onclick="window.location.href='@Url.Action("Details", "Order", new { id = order.Id })'">
+                                <div class="order-code">
+                                    <a href="@Url.Action("Details", "Order", new { id = order.Id })">
+                                        @order.Code
+                                    </a>
+                                    <small class="order-date">@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                                </div>
+                                <div class="order-status">
+                                    <span class="status-badge status-@order.Status.ToLower()">
+                                        @order.StatusText
+                                    </span>
+                                    <small class="order-branch">@order.BranchName</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Нет активных заказов</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Завершённые заказы -->
+            <div class="orders-section">
+                <h2 class="section-title">Завершённые заказы</h2>
+                
+                @if (Model.CompletedOrders.Any())
+                {
+                    <div class="orders-table">
+                        <div class="table-header">
+                            <div>Код заказа</div>
+                            <div class="rightcol">Статус</div>
+                        </div>
+                        
+                        @foreach (var order in Model.CompletedOrders)
+                        {
+                            <div class="table-row" onclick="window.location.href='@Url.Action("Details", "Order", new { id = order.Id })'">
+                                <div class="order-code">
+                                    <a href="@Url.Action("Details", "Order", new { id = order.Id })">
+                                        @order.Code
+                                    </a>
+                                    <small class="order-date">@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                                </div>
+                                <div class="order-status">
+                                    <span class="status-badge status-@order.Status.ToLower()">
+                                        @order.StatusText
+                                    </span>
+                                    <small class="order-branch">@order.BranchName</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Нет завершённых заказов</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

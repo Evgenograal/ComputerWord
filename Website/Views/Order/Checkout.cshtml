@@ -1,0 +1,192 @@
+﻿@model Website.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+
+<link rel="stylesheet" href="~/css/checkout.css" asp-append-version="true" />
+
+<div class="checkout-page">
+    <div class="checkout-header">
+        <h1>Оформление заказа</h1>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3" style="background: #FFEBEE; color: #C62828; padding: 15px; border-radius: 8px;">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <form asp-action="Checkout" method="post" asp-antiforgery="true">
+        <input type="hidden" asp-for="IsQuickOrder" />
+        
+        @for (int i = 0; i < Model.Items.Count; i++)
+        {
+            <input type="hidden" asp-for="Items[i].ProductId" />
+            <input type="hidden" asp-for="Items[i].ProductName" />
+            <input type="hidden" asp-for="Items[i].UnitPrice" />
+            <input type="hidden" asp-for="Items[i].Quantity" />
+            <input type="hidden" asp-for="Items[i].ImageUrl" />
+        }
+
+        <div class="checkout-grid">
+            <!-- Левая колонка: Список товаров -->
+            <div class="checkout-section items-section">
+                <div class="section-header">
+                    <h2>Список товаров</h2>
+                </div>
+                
+                <div class="items-list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="checkout-item">
+                            <div class="item-image">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.ProductName">
+                                }
+                                else
+                                {
+                                    <div class="no-image">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                }
+                            </div>
+                            <div class="item-details">
+                                <h4>@item.ProductName</h4>
+                                <div class="item-meta">
+                                    <span class="quantity">Кол-во: @item.Quantity</span>
+                                </div>
+                            </div>
+                            <div class="item-price">
+                                @(item.UnitPrice* item.Quantity) ₽
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="order-total">
+                    <span class="total-label">Итого:</span>
+                    <span class="total-amount">@Model.TotalAmount.ToString("N0") ₽</span>
+                </div>
+            </div>
+
+            <!-- Правая колонка: Данные заказа -->
+            <div class="checkout-section order-data">
+                <div class="section-header">
+                    <h2>Данные заказа</h2>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="BranchId">Адрес доставки: <span class="text-danger">*</span></label>
+                    <select asp-for="BranchId" class="form-control branch-select" asp-items="@(new SelectList(Model.AvailableBranches, "Id", "DisplayName"))">
+                        <option value="">-- Выберите филиал --</option>
+                    </select>
+                    <span asp-validation-for="BranchId" class="text-danger"></span>
+                    
+                    <!-- Информация о филиале -->
+                    <div id="branch-info" class="branch-details" style="display: none; margin-top: 10px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                        <div class="branch-detail-item">
+                            <i class="bi bi-geo-alt-fill text-primary"></i>
+                            <span id="branch-address"></span>
+                        </div>
+                        <div class="branch-detail-item">
+                            <i class="bi bi-clock text-primary"></i>
+                            <span id="branch-worktime"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Время хранения заказа:</label>
+                    <div class="storage-time">
+                        <i class="bi bi-alarm"></i>
+                        <div class="storage-time-info">
+                            <span class="storage-date">
+                                @Model.StorageEndTime.ToString("dd.MM.yyyy")
+                            </span>
+                            <span class="storage-time-text">
+                                (@Model.StorageEndTime.ToString("HH:mm"))
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Ваш Email: <span class="text-danger">*</span></label>
+                    <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <button type="submit" id="btnConfirmOrder" class="btn-confirm-order" disabled>
+                    Подтвердить оформление заказа
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <script>
+        // Данные о филиалах
+        const branchesData = @Html.Raw(
+                    System.Text.Json.JsonSerializer.Serialize(Model.AvailableBranches ?? new List<Website.ViewModels.BranchViewModel>())
+            );
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const branchSelect = document.querySelector('select[name="BranchId"]');
+            const branchInfo = document.getElementById('branch-info');
+            const branchAddress = document.getElementById('branch-address');
+            const branchWorktime = document.getElementById('branch-worktime');
+            const confirmBtn = document.getElementById('btnConfirmOrder');
+
+            // О филиале
+            function updateBranchInfo() {
+                if (!branchSelect || !branchInfo) return;
+                
+                const selectedBranchId = parseInt(branchSelect.value);
+                const branch = branchesData?.find(b => b.id === selectedBranchId);
+
+                if (branch) {
+                    if (branchAddress) branchAddress.textContent = branch.address;
+                    if (branchWorktime) branchWorktime.textContent = branch.workTime;
+                    branchInfo.style.display = 'block';
+                } else {
+                    branchInfo.style.display = 'none';
+                }
+            }
+
+            // Состояние кнопки
+            function updateButtonState() {
+                if (!branchSelect || !confirmBtn) return;
+                
+                if (branchSelect.value) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.opacity = '1';
+                    confirmBtn.style.cursor = 'pointer';
+                } else {
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.opacity = '0.6';
+                    confirmBtn.style.cursor = 'not-allowed';
+                }
+            }
+
+            // 🔥 Навешиваем обработчики (если элементы есть)
+            if (branchSelect) {
+                branchSelect.addEventListener('change', function() {
+                    updateBranchInfo();
+                    updateButtonState();
+                });
+
+                // 🔥 Инициализация при загрузке
+                updateBranchInfo();
+                updateButtonState();
+            }
+        });
+    </script>
+}

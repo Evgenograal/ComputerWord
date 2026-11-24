@@ -1,0 +1,142 @@
+﻿@model IEnumerable<Models.Vacancy>
+
+@{
+    ViewData["Title"] = "Вакансии - Компьютерный мир";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <h2 class="mb-3">Станьте частью нашей команды</h2>
+            
+            <p class="mb-4">
+                Мы растем и ищем талантливых, целеустремленных людей.<br>
+                Наша дружная команда ищет новых соратников, а организация даёт возможности
+                для профессионального развития и карьерного роста.
+            </p>
+
+            <div class="card mb-3 border-success">
+                <div class="card-body">
+                    <h3 class="h5 mb-3">Почему мы? 💚</h3>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-2">✅ Официальное трудоустройство;</li>
+                        <li class="mb-2">✅ Конкурентная «белая» зарплата;</li>
+                        <li class="mb-2">✅ Корпоративное обучение;</li>
+                        <li class="mb-2">✅ Скидки на товары;</li>
+                        <li class="mb-2">✅ Дружеская атмосфера.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mb-3 border-info">
+                <div class="card-body">
+                    <h3 class="h5 mb-2">Стажировки 🎓</h3>
+                    <p class="small mb-0">
+                        Для студентов и выпускников у нас есть программа стажировок
+                        с возможностью дальнейшего трудоустройства.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h3 class="h5 mb-2">Как откликнуться 📧</h3>
+                    <p class="small mb-0">
+                        Отправьте свое резюме на электронную почту
+                        <a href="mailto:CareerWordPC@bk.ru">CareerWordPC@bk.ru</a>,
+                        указав в теме интересующую вакансию.<br><br>
+                        Или заполните анкету оффлайн в любом нашем магазине.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <h2 class="text-center mb-4">Кто нам нужен? 🔍</h2>
+
+            @if (!Model.Any())
+            {
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 bg-light">
+                            <div class="card-body text-center text-muted">
+                                <h5 class="card-title">Название вакансии</h5>
+                                <p class="small mt-3">Требования к кандидату:<br>...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 bg-light">
+                            <div class="card-body text-center text-muted">
+                                <h5 class="card-title">Название вакансии</h5>
+                                <p class="small mt-3">Требования к кандидату:<br>...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 bg-light">
+                            <div class="card-body text-center text-muted">
+                                <h5 class="card-title">Название вакансии</h5>
+                                <p class="small mt-3">Требования к кандидату:<br>...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 bg-light">
+                            <div class="card-body text-center text-muted">
+                                <h5 class="card-title">Название вакансии</h5>
+                                <p class="small mt-3">Требования к кандидату:<br>...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var vacancy in Model.Take(4))
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-2">@vacancy.Title</h5>
+                                    
+                                    @if (!string.IsNullOrEmpty(vacancy.Description))
+                                    {
+                                        <p class="small text-muted mb-2">@vacancy.Description</p>
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(vacancy.Requirements))
+                                    {
+                                        <div class="mb-2">
+                                            <strong class="small">Требования к кандидату:</strong>
+                                            <ul class="mb-0 mt-1 small">
+                                                @foreach (var req in vacancy.Requirements.Split('\n').Take(3))
+                                                {
+                                                    if (!string.IsNullOrWhiteSpace(req))
+                                                    {
+                                                        <li>@req.Trim()</li>
+                                                    }
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+
+                                    <p class="small text-muted mb-0">
+                                        📅 Размещено: @vacancy.CreatedAt.ToString("dd.MM.yyyy")
+                                    </p>
+                                </div>
+                                <div class="card-footer bg-white border-top-0">
+                                    <a href="mailto:CareerWordPC@bk.ru?subject=Отклик на вакансию: @vacancy.Title"
+                                           class="btn btn-outline-primary btn-sm">
+                                        Откликнуться
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
